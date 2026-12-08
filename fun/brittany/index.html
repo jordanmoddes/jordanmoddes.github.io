@@ -1,0 +1,740 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<meta name="theme-color" content="#7a6a8a" />
+<link rel="icon" href="data:," />
+<title>For Brittany — Color by Number</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#efe9f2; --bg2:#e6dded; --card:#fbf9fc; --ink:#332b3d; --ink-soft:#6f6480;
+  --line:#d9cfe2; --accent:#7a6a8a; --accent-deep:#5d4e6e; --rose:#b98a9a; --sage:#8ba888;
+  --chip:#ffffff; --shadow:0 10px 34px rgba(61,45,84,.13);
+  --radius:18px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#211c2b; --bg2:#2a2338; --card:#2e2740; --ink:#efeaf6; --ink-soft:#b7aac9;
+    --line:#463a5c; --accent:#b7a6cf; --accent-deep:#d3c6e8; --chip:#382e4e; --shadow:0 10px 34px rgba(0,0,0,.4); }
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:"Outfit",system-ui,sans-serif;background:linear-gradient(160deg,var(--bg),var(--bg2));color:var(--ink);
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+button,[role="button"],select,input:not([type="checkbox"]){min-height:2.25rem}
+.wrap{max-width:1060px;margin:0 auto;padding:18px 16px 28px}
+header.top{text-align:center;padding:10px 6px 4px}
+header.top .for{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:1.05rem;color:var(--rose);letter-spacing:.04em}
+header.top h1{font-family:"Cormorant Garamond",serif;font-weight:600;font-size:clamp(2rem,6vw,3.1rem);margin:.1em 0 .05em;line-height:1.05}
+header.top p.sub{margin:0 auto;max-width:520px;color:var(--ink-soft);font-weight:300;font-size:.98rem;line-height:1.5}
+.dedication{margin:14px auto 0;max-width:560px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:12px 18px;font-family:"Cormorant Garamond",serif;font-size:1.12rem;font-style:italic;color:var(--ink);box-shadow:var(--shadow)}
+.dedication span{display:block;font-family:"Outfit",sans-serif;font-style:normal;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);margin-top:6px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:18px 0 12px}
+.tbtn{appearance:none;border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:999px;
+  padding:8px 15px;font:500 .86rem "Outfit",sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:7px;min-height:40px}
+.tbtn:hover{border-color:var(--accent)}
+.tbtn.primary{background:var(--accent-deep);border-color:var(--accent-deep);color:#fff}
+@media (prefers-color-scheme: dark){.tbtn.primary{color:#211c2b}}
+.tbtn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.tbtn:disabled{opacity:.38;cursor:default}
+.tbtn svg{width:16px;height:16px;flex:none}
+.progress-row{display:flex;align-items:center;gap:12px;max-width:640px;margin:0 auto 12px}
+.progress-row .lbl{font-size:.8rem;color:var(--ink-soft);white-space:nowrap}
+.bar{flex:1;height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,var(--sage),var(--rose));transition:width .5s ease}
+.piece-meta{text-align:center;margin-bottom:10px}
+.piece-meta .title{font-family:"Cormorant Garamond",serif;font-size:1.45rem;font-weight:600}
+.piece-meta .theme{font-size:.78rem;letter-spacing:.13em;text-transform:uppercase;color:var(--ink-soft)}
+.stage-card{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:10px;position:relative}
+#viewport{position:relative;overflow:hidden;border-radius:14px;background:#fdfcfe;touch-action:none;aspect-ratio:4/5;max-height:68vh;width:100%}
+@media(min-width:760px){#viewport{aspect-ratio:1/1;max-height:74vh}}
+#stage{position:absolute;inset:0;transform-origin:0 0;will-change:transform}
+#stage svg{width:100%;height:100%;display:block}
+.region{stroke:#4a3f58;stroke-width:2.4;stroke-linejoin:round;cursor:pointer;transition:fill .35s ease}
+.region.unfilled{fill:#fdfcfe}
+.region.lockedflash{animation:flash .45s ease}
+@keyframes flash{0%,100%{fill:#fdfcfe}50%{fill:#e9dff2}}
+.region.hintpulse{animation:pulse 1s ease 3}
+@keyframes pulse{0%,100%{stroke:#4a3f58;stroke-width:2.4}50%{stroke:#c2607e;stroke-width:7}}
+.rnum{font-family:"Outfit",sans-serif;font-weight:500;fill:#7a6f8c;pointer-events:none;text-anchor:middle;dominant-baseline:central;transition:opacity .6s ease}
+.rnum.done{opacity:0}
+.complete #viewport .rnum{opacity:0}
+.zoomctl{position:absolute;right:10px;bottom:10px;display:flex;flex-direction:column;gap:6px;z-index:5}
+.zoomctl button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--chip);color:var(--ink);font-size:1.15rem;cursor:pointer;line-height:1}
+.palette-wrap{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:12px 12px 8px}
+.palette-head{display:flex;justify-content:space-between;align-items:baseline;padding:0 4px 8px}
+.palette-head .now{font-size:.9rem}
+.palette-head .now b{font-weight:600}
+.palette-head .mode-note{font-size:.78rem;color:var(--ink-soft)}
+#palette{display:flex;flex-wrap:wrap;gap:9px;justify-content:center}
+.swatch{width:52px;padding:6px 0 5px;border-radius:14px;border:2px solid var(--line);background:var(--chip);cursor:pointer;text-align:center;position:relative;min-height:58px}
+.swatch .dot{width:26px;height:26px;border-radius:50%;margin:0 auto 3px;border:1px solid rgba(60,45,80,.25)}
+.swatch .num{font-size:.8rem;font-weight:600;line-height:1}
+.swatch .left{font-size:.62rem;color:var(--ink-soft)}
+.swatch.sel{border-color:var(--accent-deep);box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--accent-deep)}
+.swatch.finished{opacity:.45}
+.swatch.finished .dot::after{content:"✓";display:flex;align-items:center;justify-content:center;height:100%;color:#fff;font-size:.8rem;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.howto{max-width:640px;margin:16px auto 0;color:var(--ink-soft);font-size:.86rem;line-height:1.6;font-weight:300;text-align:center}
+.collection{margin:22px auto 0;max-width:640px;text-align:center}
+.collection h2{font-family:"Cormorant Garamond",serif;font-size:1.3rem;margin:0 0 6px}
+.collection p{color:var(--ink-soft);font-size:.86rem;font-weight:300;margin:0;line-height:1.55}
+.collection .chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}
+.collection .chip{background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:.76rem}
+footer{margin-top:26px;text-align:center;color:var(--ink-soft);font-size:.78rem;font-weight:300;line-height:1.6}
+.modal{position:fixed;inset:0;background:rgba(38,28,54,.55);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.modal.open{display:flex}
+.modal .box{background:var(--card);border-radius:22px;padding:30px 26px;max-width:400px;width:100%;text-align:center;box-shadow:var(--shadow)}
+.modal h2{font-family:"Cormorant Garamond",serif;font-size:1.9rem;margin:.1em 0 .2em}
+.modal p{color:var(--ink-soft);font-weight:300;line-height:1.55;margin:0 0 16px}
+.modal .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.petal{position:fixed;top:-24px;border-radius:60% 40% 60% 40%;pointer-events:none;z-index:60;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(108vh) rotate(320deg);opacity:.15}}
+.toast{position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translateX(-50%) translateY(20px);
+  background:var(--accent-deep);color:#fff;padding:10px 18px;border-radius:999px;font-size:.85rem;opacity:0;pointer-events:none;transition:.35s;z-index:70;max-width:88vw;text-align:center}
+@media (prefers-color-scheme: dark){.toast{color:#211c2b}}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media (prefers-reduced-motion: reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="for">a quiet little studio, made for</div>
+    <h1>Brittany</h1>
+    <p class="sub">Color by number, at an unhurried pace. Soft palettes, gentle designs, and a fresh piece whenever you&rsquo;re ready — your progress is kept safe on this device, right where you left it.</p>
+    <div class="dedication">&ldquo;Some people make the world softer just by being in it. This little corner of calm is yours.&rdquo;<span>Made with you in mind</span></div>
+  </header>
+
+  <div class="toolbar" role="toolbar" aria-label="Studio tools">
+    <button class="tbtn primary" id="btnNew" type="button">✦ New Piece</button>
+    <button class="tbtn" id="btnUndo" type="button">↩ Undo</button>
+    <button class="tbtn" id="btnRedo" type="button">↪ Redo</button>
+    <button class="tbtn" id="btnHint" type="button">◎ Hint</button>
+    <button class="tbtn" id="btnMode" type="button" aria-pressed="false">🖌 Brush: Off</button>
+    <button class="tbtn" id="btnSound" type="button" aria-pressed="false">♪ Ambience: Off</button>
+    <button class="tbtn" id="btnSave" type="button">↓ Save Image</button>
+    <button class="tbtn" id="btnResetView" type="button">⌂ Reset View</button>
+  </div>
+
+  <div class="progress-row"><span class="lbl" id="progressLbl">0 of 0 colored</span><div class="bar"><i id="progressBar"></i></div><span class="lbl" id="progressPct">0%</span></div>
+
+  <div class="piece-meta"><div class="theme" id="pieceTheme">—</div><div class="title" id="pieceTitle">Preparing your canvas…</div></div>
+
+  <div class="stage-card" id="stageCard">
+    <div id="viewport" aria-label="Coloring canvas. Tap a numbered area to fill it with the selected color.">
+      <div id="stage"></div>
+      <div class="zoomctl">
+        <button type="button" id="zoomIn" aria-label="Zoom in">+</button>
+        <button type="button" id="zoomOut" aria-label="Zoom out">−</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="palette-wrap">
+    <div class="palette-head"><span class="now">Now coloring: <b id="nowColor">—</b></span><span class="mode-note" id="modeNote">Tap a color, then tap its numbers</span></div>
+    <div id="palette" role="listbox" aria-label="Color palette"></div>
+  </div>
+
+  <p class="howto">Pick a color below, then tap the areas marked with its number. Turn on <b>Brush</b> to glide over matching areas instead. Pinch or use + / − to zoom, and drag to look around while zoomed in. A <b>Hint</b> will softly pulse one spot that&rsquo;s still waiting for its color. Everything saves itself as you go — close this page and come back any time.</p>
+
+  <div class="collection">
+    <h2>Your finished pieces</h2>
+    <p id="collectionNote">When you complete a piece, it will be remembered here — a small gallery of quiet accomplishments.</p>
+    <div class="chips" id="collectionChips"></div>
+  </div>
+
+  <footer>Works offline once loaded · No account, no sign-in · Progress lives only on this device<br>jordanmoddes.com/fun/brittany</footer>
+</div>
+
+<div class="modal" id="doneModal" role="dialog" aria-modal="true" aria-labelledby="doneTitle">
+  <div class="box">
+    <div style="font-size:1.6rem">✿</div>
+    <h2 id="doneTitle">It&rsquo;s finished, Brittany</h2>
+    <p id="doneText">Every last petal in its place. Take a moment with it — then save it, or begin something new.</p>
+    <div class="row">
+      <button class="tbtn primary" id="btnDoneSave" type="button">↓ Save this piece</button>
+      <button class="tbtn" id="btnDoneNew" type="button">✦ New Piece</button>
+      <button class="tbtn" id="btnDoneStay" type="button">Keep looking</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+<script>
+"use strict";
+/* ============ Palettes: soft, adult, 12 colors each ============ */
+var PALETTES=[
+ {name:"Sage & Blush",colors:[["#f3e5e0","Porcelain Blush"],["#e8c8bf","Rosewater"],["#d9a08f","Clay Rose"],["#b9786a","Terracotta"],["#8ba888","Soft Sage"],["#6d8f6a","Garden Sage"],["#4f6f57","Deep Fern"],["#a8bfc9","Mist Blue"],["#7d9db0","Dusty Blue"],["#546e82","Slate Blue"],["#cbb8d4","Pale Lilac"],["#8a739e","Heather"]]},
+ {name:"Golden Hour",colors:[["#f7ead2","Warm Cream"],["#f2d5a0","Honey"],["#e8b06a","Marigold"],["#d18a4e","Amber"],["#b96a4a","Burnt Sienna"],["#96504a","Rust"],["#7a4a56","Mulberry"],["#a87d94","Mauve"],["#c9a86a","Soft Gold"],["#8f9a6d","Olive"],["#5f7050","Moss"],["#43503f","Pine"]]},
+ {name:"Coastal Calm",colors:[["#eef3f1","Sea Foam White"],["#cfe3dd","Sea Glass"],["#a3c8bd","Eucalyptus"],["#74a894","Lagoon"],["#4f8577","Deep Lagoon"],["#bcd6e8","Sky Wash"],["#8db4d4","Cornflower"],["#5d84ab","Harbor Blue"],["#3e5c7d","Deep Harbor"],["#e3d3c2","Sand"],["#c2a586","Driftwood"],["#8a6f56","Bark"]]},
+ {name:"Lavender Dusk",colors:[["#f0eaf6","Lilac Mist"],["#ddcdec","Soft Lilac"],["#c2a8dd","Wisteria"],["#a181c4","Violet"],["#7d5ea3","Deep Violet"],["#e8c4cf","Dusty Rose"],["#cf93a8","Rose"],["#a96a82","Berry"],["#9db3cc","Twilight Blue"],["#6d84a3","Dusk Blue"],["#4c5d78","Nightfall"],["#b9bfae","Silver Sage"]]},
+ {name:"Botanical",colors:[["#f4efe2","Parchment"],["#e6ddba","Pale Straw"],["#cfd8a8","Young Leaf"],["#a9bd7f","Leaf"],["#7d9c5c","Stem Green"],["#55763f","Forest"],["#e9c3c9","Peony Blush"],["#d695a5","Peony"],["#b96d82","Wild Rose"],["#e8d8b0","Buttercream"],["#c9a35f","Ochre"],["#7a5c40","Walnut"]]}
+];
+/* ============ Seeded random ============ */
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function polar(cx,cy,r,deg){var a=deg*Math.PI/180;return[cx+r*Math.cos(a),cy+r*Math.sin(a)]}
+function pt(p){return p[0].toFixed(1)+","+p[1].toFixed(1)}
+function petalPath(cx,cy,r0,r1,ang,len,wid){
+  var tip=polar(cx,cy,r1,ang), l=polar(cx,cy,(r0+r1)/2,ang-wid), r=polar(cx,cy,(r0+r1)/2,ang+wid), base=polar(cx,cy,r0,ang);
+  return "M"+pt(base)+" Q"+pt(l)+" "+pt(tip)+" Q"+pt(r)+" "+pt(base)+" Z";
+}
+/* ============ Generators: each returns {regions:[{d,cx,cy,c}], title, theme} ============ */
+function genMandala(seed,rng){
+  var C=500, regions=[], i,k;
+  regions.push({d:"",cx:C,cy:C,c:0,circle:{cx:C,cy:C,r:52}});
+  var rings=[
+    {n:8, r0:52,r1:150,wid:15,c:[1,2]},
+    {n:12,r0:150,r1:238,wid:11,c:[3,4,5]},
+    {n:16,r0:238,r1:330,wid:8,c:[6,7,8]},
+    {n:24,r0:330,r1:428,wid:6,c:[9,10,11]}
+  ];
+  rings.forEach(function(ring,ri){
+    for(i=0;i<ring.n;i++){
+      var ang=(360/ring.n)*i+(ri%2?360/ring.n/2:0);
+      regions.push({d:petalPath(C,C,ring.r0,ring.r1,ang,0,ring.wid),cx:polar(C,C,(ring.r0+ring.r1)/2,ang)[0],cy:polar(C,C,(ring.r0+ring.r1)/2,ang)[1],c:ring.c[i%ring.c.length]});
+      if(ri<3&&i%2===0){ var dot=polar(C,C,ring.r1+16,ang+360/ring.n/2); regions.push({d:"",cx:dot[0],cy:dot[1],c:(ri+2)%12,circle:{cx:dot[0],cy:dot[1],r:13}}); }
+    }
+  });
+  regions.push({d:"",cx:C,cy:C,c:11,circle:{cx:C,cy:C,r:486,bg:true}});
+  return {regions:regions,title:"Mandala in Bloom",theme:"Mandala · Meditative"};
+}
+function genMosaic(seed,rng,theme,colorFn,cols,rows,title){
+  var W=1000,H=1000, regions=[], verts=[], x,y,i,j;
+  for(j=0;j<=rows;j++){verts.push([]);for(i=0;i<=cols;i++){
+    var vx=i*(W/cols), vy=j*(H/rows);
+    if(i>0&&i<cols)vx+=(rng()-0.5)*52; if(j>0&&j<rows)vy+=(rng()-0.5)*52;
+    verts[j].push([vx,vy]);
+  }}
+  for(j=0;j<rows;j++)for(i=0;i<cols;i++){
+    var q=[verts[j][i],verts[j][i+1],verts[j+1][i+1],verts[j+1][i]];
+    var cx=(q[0][0]+q[2][0])/2, cy=(q[0][1]+q[2][1])/2;
+    regions.push({d:"M"+q.map(pt).join(" L")+" Z",cx:cx,cy:cy,c:colorFn(cx/1000,cy/1000,rng)});
+  }
+  return {regions:regions,title:title,theme:theme};
+}
+function genGarden(seed,rng){
+  var base=genMosaic(seed,rng,"Botanical · Garden",function(x,y,r){
+    if(y>0.78)return [4,5,3][Math.floor(r()*3)];
+    if(y>0.6)return [2,3,4][Math.floor(r()*3)];
+    return [0,1,2][Math.floor(r()*3)];
+  },6,8,"Garden Mosaic");
+  var regions=base.regions, flowers=[[290,320,125],[705,300,110],[510,640,130]];
+  flowers.forEach(function(f,fi){
+    var cx=f[0],cy=f[1],R=f[2], n=6, pc=[6,7,8][fi%3];
+    for(var i=0;i<n;i++){var ang=360/n*i+fi*14;
+      var d=petalPath(cx,cy,R*0.28,R,ang,0,17);
+      var mid=polar(cx,cy,R*0.62,ang);
+      regions.push({d:d,cx:mid[0],cy:mid[1],c:pc});
+    }
+    regions.push({d:"",cx:cx,cy:cy,c:9,circle:{cx:cx,cy:cy,r:R*0.3}});
+    var la=210+fi*22, lp=polar(cx,cy,R*1.25,la), lp2=polar(cx,cy,R*1.25,la+55);
+    regions.push({d:petalPath(cx,cy,R*0.7,R*1.55,la,0,13),cx:lp[0],cy:lp[1],c:4});
+    regions.push({d:petalPath(cx,cy,R*0.7,R*1.55,la+55,0,13),cx:lp2[0],cy:lp2[1],c:5});
+  });
+  return {regions:regions,title:"The Quiet Garden",theme:"Botanical · Garden"};
+}
+var BUILDERS=[
+ function(seed,rng){return genMandala(seed,rng)},
+ function(seed,rng){return genGarden(seed,rng)},
+ function(seed,rng){return genMosaic(seed,rng,"Nature · Seascape",function(x,y,r){var w=Math.sin(x*6+y*3)*0.06; if(y<0.14)return x<0.55?(r()<0.6?0:1):1; if(y<0.24+w)return Math.abs(x-0.68)<0.14?9:10; if(y<0.44+w)return r()<0.18?2:7; if(y<0.64+w)return r()<0.5?6:7; if(y<0.84+w)return r()<0.5?5:6; return 4;},7,9,"Where the Sea Breathes")},
+ function(seed,rng){return genMosaic(seed,rng,"Nature · Mountains",function(x,y,r){var peak=0.62-Math.abs(x-0.5)*0.55-Math.sin(x*9)*0.03; if(y<0.16)return r()<0.55?0:1; if(y<0.26&&Math.abs(x-0.7)<0.16)return 9; if(y>peak)return y<peak+0.13?10:(y<peak+0.3?(r()<0.5?11:5):4); if(y<0.34)return r()<0.5?7:6; return r()<0.5?6:8;},7,9,"Mountain Light")},
+ function(seed,rng){return genMosaic(seed,rng,"Abstract · Waves",function(x,y,r){var v=Math.sin((x+y)*7)+Math.cos(x*5-y*4); return Math.max(0,Math.min(11,Math.floor((v+2)/4*12)));},7,9,"Slow Currents")},
+ function(seed,rng){return genMosaic(seed,rng,"Pattern · Dusk Garden",function(x,y,r){var d=Math.sqrt(Math.pow(x-0.5,2)+Math.pow(y-0.5,2)); return Math.floor(d*14+r()*1.6)%12;},8,8,"Rings at Dusk")},
+ function(seed,rng){var m=genMandala(seed,rng); m.title="Evening Mandala"; return m},
+ function(seed,rng){var g=genGarden(seed,rng); g.title="Wildflower Hour"; return g}
+];
+/* ================================================================
+   API ADAPTER — Jordan's existing site API (verified in
+   jordanmoddes/jordanmoddes.github.io). No API keys in client code.
+
+   PRIMARY (default) — same pattern as
+   jmodco/Labs/MODDES_UI/moddes-chat.html:
+     POST https://moddes-core.onrender.com/ask
+     Headers: Content-Type: application/json
+     Body:    { prompt: "<string>", history: [] }
+     Reply:   { reply: "<string>" }   // text containing JSON
+
+   ALTERNATE (one-line fallback — set primary to this to switch) —
+   same pattern as claude/index.html:
+     POST https://moddes-backend.onrender.com/claude
+     Body:    { message: "<string>" }
+     Reply:   { reply: "<string>" }
+
+   (Do NOT use resume-ai-backend — it is resume-specific.)
+
+   The prompt asks for ONLY JSON for one color-by-number piece:
+     { id, title, theme,
+       palette: [{ n, name, hex }],            // 8-16 entries
+       regions: [{ id, number, d, cx, cy }] }  // 40-90 regions,
+         // d = closed SVG path in a 0 0 1000 1000 viewBox,
+         // number = 1-based index into palette,
+         // cx/cy = centroid where the number is drawn.
+   The reply text may wrap the JSON in a ```json fence: the JSON
+   substring is extracted, parsed, and validated strictly below.
+   On parse/validation failure the app retries once with a repair
+   prompt, then tries the alternate backend, then falls back to
+   its local generative engine — it never renders a broken piece
+   and never leaves the UI stuck. Render's free tier can cold
+   start slowly, so the timeout is 60s per attempt.
+   ================================================================ */
+window.BRITTANY_API = {
+  primary:   "https://moddes-core.onrender.com/ask",
+  alternate: "https://moddes-backend.onrender.com/claude",
+  timeoutMs: 60000
+};
+var API_THEMES = ["botanical","mandala","abstract waves","coastal nature","mountain light","elegant pattern","wildflower garden","dusk garden"];
+var STYLE_PROMPT = "Adult, elegant color-by-number design, medium difficulty, completable in 20-60 minutes. Clean closed regions with smooth curves, harmonious muted palette of soft sophisticated colors, no childish shapes, no bright primary colors, calm and refined.";
+
+/* ============ IndexedDB (piece cache + state mirror) ============ */
+var idbPromise = null;
+function idbOpen(){
+  if(idbPromise) return idbPromise;
+  idbPromise = new Promise(function(res,rej){
+    if(!("indexedDB" in window)){ rej(new Error("no idb")); return; }
+    var rq = indexedDB.open("brittany-studio",1);
+    rq.onupgradeneeded = function(){ var db=rq.result; if(!db.objectStoreNames.contains("pieces")) db.createObjectStore("pieces",{keyPath:"id"}); if(!db.objectStoreNames.contains("state")) db.createObjectStore("state",{keyPath:"k"}); };
+    rq.onsuccess = function(){ res(rq.result); };
+    rq.onerror = function(){ rej(rq.error); };
+  });
+  return idbPromise;
+}
+function idbPut(store,val){ return idbOpen().then(function(db){ return new Promise(function(res){ var tx=db.transaction(store,"readwrite"); tx.objectStore(store).put(val); tx.oncomplete=function(){res(true)}; tx.onerror=function(){res(false)}; }); }).catch(function(){ return false; }); }
+function idbGetAll(store){ return idbOpen().then(function(db){ return new Promise(function(res){ var rq=db.transaction(store,"readonly").objectStore(store).getAll(); rq.onsuccess=function(){res(rq.result||[])}; rq.onerror=function(){res([])}; }); }).catch(function(){ return []; }); }
+
+/* ============ API piece validation (strict) ============ */
+function validateApiPiece(p){
+  if(!p || typeof p!=="object") return null;
+  if(typeof p.id!=="string" || !p.id) return null;
+  if(!Array.isArray(p.palette) || p.palette.length<8 || p.palette.length>16) return null;
+  if(!Array.isArray(p.regions) || p.regions.length<40 || p.regions.length>90) return null;
+  var hexRe=/^#[0-9a-fA-F]{6}$/;
+  for(var i=0;i<p.palette.length;i++){ var c=p.palette[i]; if(!c||typeof c.name!=="string"||!hexRe.test(c.hex||"")) return null; }
+  var seen={}, nums={};
+  for(var j=0;j<p.regions.length;j++){ var r=p.regions[j];
+    if(!r || typeof r.id!=="string" || seen[r.id]) return null; seen[r.id]=1;
+    if(typeof r.d!=="string" || r.d.length<10 || r.d.charAt(0)!=="M" || r.d.indexOf("Z")<0) return null;
+    if(typeof r.cx!=="number" || typeof r.cy!=="number" || r.cx<0 || r.cx>1000 || r.cy<0 || r.cy>1000) return null;
+    if(typeof r.number!=="number" || r.number<1 || r.number>p.palette.length || Math.floor(r.number)!==r.number) return null;
+    nums[r.number]=1;
+  }
+  if(Object.keys(nums).length<6) return null;
+  return { id:p.id, title:(typeof p.title==="string"&&p.title)?p.title:"Untitled Piece",
+    theme:(typeof p.theme==="string"&&p.theme)?p.theme:"Studio Piece", source:"api",
+    palette:p.palette.map(function(c,i){ return {n:i+1,name:c.name,hex:c.hex}; }),
+    regions:p.regions.map(function(r){ return {id:r.id,number:r.number,d:r.d,cx:r.cx,cy:r.cy}; }) };
+}
+function fetchWithTimeout(url,opts,ms){
+  return new Promise(function(res,rej){
+    var ctl = ("AbortController" in window) ? new AbortController() : null;
+    if(ctl) opts.signal = ctl.signal;
+    var t = setTimeout(function(){ if(ctl) ctl.abort(); rej(new Error("timeout")); }, ms);
+    fetch(url,opts).then(function(r){ clearTimeout(t); res(r); },function(e){ clearTimeout(t); rej(e); });
+  });
+}
+function buildPiecePrompt(theme,seed,excludeIds,repair){
+  var base = "Create ONE fresh adult color-by-number design and return ONLY JSON (no prose, no markdown fence). "
+    + "Theme: "+theme+". Style: "+STYLE_PROMPT+" "
+    + "Difficulty: medium, 45-80 regions, completable in 20-60 minutes. "
+    + "Use an SVG viewBox of 0 0 1000 1000. Every region must be a clean CLOSED SVG path (starts with M, ends with Z) that tiles or composes the design without gaps in the main subject. "
+    + "Palette: 8-16 muted, harmonious colors as 6-digit hex. Use every palette color at least twice. "
+    + "Seed for variety: "+seed+". Do not reuse these recent piece ids: "+(excludeIds||[]).join(", ")+". "
+    + 'Return exactly this JSON shape: {"id":"unique-short-id","title":"A Lovely Title","theme":"'+theme+'","palette":[{"n":1,"name":"Color Name","hex":"#aabbcc"}],"regions":[{"id":"r1","number":1,"d":"M...Z","cx":500,"cy":500}]} '
+    + "where number is the 1-based palette index for that region and cx, cy is the centroid of the region (0-1000) where its number will be printed. Regions: 45-80 total.";
+  if(repair) base = "Your previous answer was not valid JSON for the color-by-number schema. Return ONLY valid JSON, the same schema, no prose, no markdown fence, no trailing commas. " + base;
+  return base;
+}
+function extractJson(text){
+  if(typeof text!=="string") return null;
+  var t=text.replace(/```json/gi,"").replace(/```/g,"");
+  var a=t.indexOf("{"), b=t.lastIndexOf("}");
+  if(a<0||b<=a) return null;
+  try{ return JSON.parse(t.slice(a,b+1)); }catch(e){ return null; }
+}
+function askBackend(url,prompt,timeout,isAlternate){
+  var body = isAlternate ? { message:prompt } : { prompt:prompt, history:[] };
+  return fetchWithTimeout(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)},timeout)
+    .then(function(r){ if(!r.ok) throw new Error("http "+r.status); return r.json(); })
+    .then(function(j){
+      var reply = j && typeof j.reply==="string" ? j.reply : null;
+      if(!reply) throw new Error("no reply");
+      var parsed = extractJson(reply);
+      var v = parsed ? validateApiPiece(parsed) : null;
+      if(!v) throw new Error("invalid piece");
+      return v;
+    });
+}
+function tryApiPiece(seed,excludeIds){
+  var cfg = window.BRITTANY_API || {};
+  var timeout = cfg.timeoutMs || 60000;
+  if(!cfg.primary || !navigator.onLine) return Promise.reject(new Error("offline"));
+  var theme = API_THEMES[Math.floor(Math.random()*API_THEMES.length)];
+  var prompt = buildPiecePrompt(theme,seed,excludeIds,false);
+  var repairPrompt = buildPiecePrompt(theme,seed,excludeIds,true);
+  return askBackend(cfg.primary,prompt,timeout,false)
+    .catch(function(){ return askBackend(cfg.primary,repairPrompt,timeout,false); })
+    .catch(function(){
+      if(!cfg.alternate || cfg.alternate===cfg.primary) throw new Error("api failed");
+      return askBackend(cfg.alternate,prompt,timeout,true);
+    });
+}
+
+/* ============ Local piece normalization ============ */
+function normalizeLocal(built,seed,paletteIdx){
+  var pal = PALETTES[paletteIdx % PALETTES.length];
+  var regs = built.regions.slice();
+  regs.sort(function(a,b){ return (a.circle&&a.circle.bg?0:1)-(b.circle&&b.circle.bg?0:1); });
+  return { id:"local-"+seed, title:built.title, theme:built.theme+" · "+pal.name, source:"local",
+    palette: pal.colors.map(function(c,i){ return {n:i+1,hex:c[0],name:c[1]}; }),
+    regions: regs.map(function(r,i){ return { id:"r"+i, number:r.c+1, d:r.d||null, cx:r.cx, cy:r.cy,
+      circle:r.circle||null, bg:!!(r.circle&&r.circle.bg),
+      numX:(r.circle&&r.circle.bg)?500:r.cx, numY:(r.circle&&r.circle.bg)?46:r.cy }; }) };
+}
+function makeLocalPiece(){
+  var seed = Math.floor(Math.random()*900000000)+1;
+  var rng = mulberry32(seed);
+  var bi = Math.floor(rng()*BUILDERS.length);
+  return normalizeLocal(BUILDERS[bi](seed,rng), seed, Math.floor(rng()*PALETTES.length));
+}
+
+/* ============ App state ============ */
+var LS_KEY="brittany-cbn-v2";
+var state = { piece:null, filled:{}, selected:1, brush:false, undo:[], redo:[], completed:[], recentIds:[], view:{s:1,tx:0,ty:0} };
+var painting=false, audioCtx=null, ambientNodes=null, saveTimer=null;
+
+function $(id){ return document.getElementById(id); }
+function toast(msg){ var t=$("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(t._h); t._h=setTimeout(function(){t.classList.remove("show")},2600); }
+function saveState(){
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(function(){
+    try{ localStorage.setItem(LS_KEY, JSON.stringify({piece:state.piece, filled:state.filled, selected:state.selected, completed:state.completed, recentIds:state.recentIds})); }catch(e){}
+    idbPut("state",{k:"current", piece:state.piece, filled:state.filled, completed:state.completed});
+  },180);
+}
+function loadState(){
+  try{ var raw=localStorage.getItem(LS_KEY); if(raw){ var s=JSON.parse(raw); if(s&&s.piece&&s.piece.regions) return s; } }catch(e){}
+  return null;
+}
+
+/* ============ Rendering ============ */
+var SVGNS="http://www.w3.org/2000/svg";
+function colorOf(n){ var p=state.piece.palette[n-1]; return p?p.hex:"#ccc"; }
+function renderPiece(){
+  var piece=state.piece; if(!piece) return;
+  $("pieceTitle").textContent=piece.title;
+  $("pieceTheme").textContent=piece.theme;
+  var src=$("pieceSource");
+  if(src) src.textContent = piece.source==="api" ? "A fresh piece, dreamed up for you just now" : (piece.source==="cache" ? "From your saved collection of dreamed-up pieces" : "Made on your device while offline");
+  var stage=$("stage"); stage.innerHTML="";
+  var svg=document.createElementNS(SVGNS,"svg");
+  svg.setAttribute("viewBox","0 0 1000 1000");
+  svg.setAttribute("role","img"); svg.setAttribute("aria-label",piece.title);
+  piece.regions.forEach(function(r){
+    var el;
+    if(r.circle){ el=document.createElementNS(SVGNS,"circle"); el.setAttribute("cx",r.circle.cx); el.setAttribute("cy",r.circle.cy); el.setAttribute("r",r.circle.r); }
+    else { el=document.createElementNS(SVGNS,"path"); el.setAttribute("d",r.d); }
+    el.setAttribute("class","region"+(state.filled[r.id]?"":" unfilled"));
+    el.setAttribute("data-id",r.id); el.setAttribute("data-num",r.number);
+    if(state.filled[r.id]) el.setAttribute("fill",colorOf(r.number)); else el.setAttribute("fill","#fdfcfe");
+    el.addEventListener("pointerdown",function(ev){ ev.preventDefault(); painting=true; tryFill(r,el); });
+    el.addEventListener("pointerenter",function(){ if(painting&&state.brush) tryFill(r,el); });
+    svg.appendChild(el);
+    var fs = r.circle ? Math.max(10,Math.min(22,r.circle.r*0.95)) : 21;
+    if(r.circle && r.circle.r>440) fs=20;
+    var tx=document.createElementNS(SVGNS,"text");
+    tx.setAttribute("x",r.numX!=null?r.numX:r.cx); tx.setAttribute("y",r.numY!=null?r.numY:r.cy);
+    tx.setAttribute("class","rnum"+(state.filled[r.id]?" done":"")); tx.setAttribute("font-size",fs);
+    tx.setAttribute("data-numfor",r.id); tx.textContent=r.number;
+    svg.appendChild(tx);
+  });
+  stage.appendChild(svg);
+  renderPalette(); updateProgress(); applyView(); updateUndoBtns();
+  $("stageCard").classList.toggle("complete", isComplete());
+}
+function renderPalette(){
+  var wrap=$("palette"); wrap.innerHTML="";
+  var counts={}, left={};
+  state.piece.regions.forEach(function(r){ counts[r.number]=(counts[r.number]||0)+1; if(!state.filled[r.id]) left[r.number]=(left[r.number]||0)+1; });
+  state.piece.palette.forEach(function(c){
+    if(!counts[c.n]) return;
+    var b=document.createElement("button"); b.type="button";
+    b.className="swatch"+(state.selected===c.n?" sel":"")+((left[c.n]||0)===0?" finished":"");
+    b.setAttribute("role","option"); b.setAttribute("aria-selected",state.selected===c.n?"true":"false");
+    b.setAttribute("aria-label","Color "+c.n+", "+c.name+", "+(left[c.n]||0)+" left");
+    b.innerHTML='<div class="dot" style="background:'+c.hex+'"></div><div class="num">'+c.n+'</div><div class="left">'+(left[c.n]||0)+' left</div>';
+    b.addEventListener("click",function(){ state.selected=c.n; renderPalette(); blip(520+c.n*28,0.04); });
+    wrap.appendChild(b);
+  });
+  var cur=state.piece.palette[state.selected-1];
+  $("nowColor").textContent = cur ? (cur.n+" · "+cur.name) : "—";
+}
+function totalRegions(){ return state.piece?state.piece.regions.length:0; }
+function filledCount(){ return Object.keys(state.filled).length; }
+function isComplete(){ return totalRegions()>0 && filledCount()>=totalRegions(); }
+function updateProgress(){
+  var t=totalRegions(), f=filledCount(), pct=t?Math.round(f/t*100):0;
+  $("progressLbl").textContent=f+" of "+t+" colored";
+  $("progressPct").textContent=pct+"%";
+  $("progressBar").style.width=pct+"%";
+}
+function updateUndoBtns(){ $("btnUndo").disabled=!state.undo.length; $("btnRedo").disabled=!state.redo.length; }
+
+/* ============ Filling ============ */
+function blip(freq,vol){
+  try{
+    if(!audioCtx) return;
+    var o=audioCtx.createOscillator(), g=audioCtx.createGain();
+    o.type="sine"; o.frequency.value=freq||660;
+    g.gain.setValueAtTime(vol||0.05,audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001,audioCtx.currentTime+0.35);
+    o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime+0.4);
+  }catch(e){}
+}
+function tryFill(r,el){
+  if(state.filled[r.id]) return;
+  if(r.number!==state.selected){
+    el.classList.remove("lockedflash"); void el.getBoundingClientRect(); el.classList.add("lockedflash");
+    blip(220,0.03);
+    return;
+  }
+  state.undo.push(JSON.stringify(state.filled)); if(state.undo.length>120) state.undo.shift();
+  state.redo=[];
+  state.filled[r.id]=1;
+  el.setAttribute("fill",colorOf(r.number)); el.classList.remove("unfilled");
+  var num=document.querySelector('[data-numfor="'+r.id+'"]'); if(num) num.classList.add("done");
+  blip(560+r.number*30,0.055);
+  renderPalette(); updateProgress(); updateUndoBtns(); saveState();
+  if(isComplete()) onComplete();
+}
+function setFilledSnapshot(json){
+  state.filled=JSON.parse(json);
+  renderPiece(); saveState();
+}
+function onComplete(){
+  $("stageCard").classList.add("complete");
+  var title=state.piece.title;
+  if(state.completed.indexOf(title)<0){ state.completed.push(title); renderCollection(); }
+  saveState();
+  petalFall();
+  setTimeout(function(){ $("doneModal").classList.add("open"); },650);
+}
+function petalFall(){
+  if(window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var cols=state.piece.palette.map(function(c){return c.hex});
+  for(var i=0;i<26;i++){
+    var p=document.createElement("div"); p.className="petal";
+    var s=9+Math.random()*13;
+    p.style.width=s+"px"; p.style.height=s*1.25+"px";
+    p.style.left=(Math.random()*100)+"vw";
+    p.style.background=cols[i%cols.length];
+    p.style.animationDuration=(2.6+Math.random()*2.4)+"s";
+    p.style.animationDelay=(Math.random()*0.9)+"s";
+    document.body.appendChild(p);
+    setTimeout(function(el){return function(){el.remove()}}(p),6500);
+  }
+}
+function renderCollection(){
+  var w=$("collectionChips"); w.innerHTML="";
+  if(!state.completed.length){ $("collectionNote").textContent="When you complete a piece, it will be remembered here — a small gallery of quiet accomplishments."; return; }
+  $("collectionNote").textContent="You have finished "+state.completed.length+(state.completed.length===1?" piece":" pieces")+" so far. Each one took patience — it shows.";
+  state.completed.forEach(function(t){ var s=document.createElement("span"); s.className="chip"; s.textContent="✿ "+t; w.appendChild(s); });
+}
+
+/* ============ Zoom & pan ============ */
+function applyView(){
+  var v=state.view;
+  $("stage").style.transform="translate("+v.tx+"px,"+v.ty+"px) scale("+v.s+")";
+}
+function clampView(){
+  var vp=$("viewport"), w=vp.clientWidth, h=vp.clientHeight, v=state.view;
+  v.s=Math.max(1,Math.min(4,v.s));
+  var mx=(v.s-1)*w, my=(v.s-1)*h;
+  v.tx=Math.max(-mx,Math.min(0,v.tx)); v.ty=Math.max(-my,Math.min(0,v.ty));
+  if(v.s===1){ v.tx=0; v.ty=0; }
+}
+function zoomBy(f,cx,cy){
+  var vp=$("viewport"), r=vp.getBoundingClientRect();
+  var px=(cx!=null?cx:r.left+r.width/2)-r.left, py=(cy!=null?cy:r.top+r.height/2)-r.top;
+  var v=state.view, ns=Math.max(1,Math.min(4,v.s*f));
+  v.tx=px-(px-v.tx)*(ns/v.s); v.ty=py-(py-v.ty)*(ns/v.s); v.s=ns;
+  clampView(); applyView();
+}
+(function initPanZoom(){
+  var vp=$("viewport"), pointers={}, lastDist=0, panStart=null, moved=false;
+  vp.addEventListener("pointerdown",function(e){
+    pointers[e.pointerId]={x:e.clientX,y:e.clientY};
+    if(Object.keys(pointers).length===1){ panStart={x:e.clientX,y:e.clientY,tx:state.view.tx,ty:state.view.ty}; moved=false; }
+    if(Object.keys(pointers).length===2){ var ps=Object.values(pointers); lastDist=Math.hypot(ps[0].x-ps[1].x,ps[0].y-ps[1].y); painting=false; }
+  });
+  vp.addEventListener("pointermove",function(e){
+    if(!pointers[e.pointerId]) return;
+    pointers[e.pointerId]={x:e.clientX,y:e.clientY};
+    var n=Object.keys(pointers).length;
+    if(n===2){ var ps=Object.values(pointers); var d=Math.hypot(ps[0].x-ps[1].x,ps[0].y-ps[1].y);
+      if(lastDist>0) zoomBy(d/lastDist,(ps[0].x+ps[1].x)/2,(ps[0].y+ps[1].y)/2);
+      lastDist=d; return; }
+    if(n===1&&panStart&&state.view.s>1&&!state.brush){
+      var dx=e.clientX-panStart.x, dy=e.clientY-panStart.y;
+      if(Math.abs(dx)+Math.abs(dy)>6) moved=true;
+      if(moved){ state.view.tx=panStart.tx+dx; state.view.ty=panStart.ty+dy; clampView(); applyView(); }
+    }
+  });
+  function up(e){ delete pointers[e.pointerId]; if(Object.keys(pointers).length<2) lastDist=0; if(!Object.keys(pointers).length){ painting=false; panStart=null; } }
+  vp.addEventListener("pointerup",up); vp.addEventListener("pointercancel",up);
+  vp.addEventListener("wheel",function(e){ e.preventDefault(); zoomBy(e.deltaY<0?1.12:0.89,e.clientX,e.clientY); },{passive:false});
+  $("zoomIn").addEventListener("click",function(){ zoomBy(1.3); });
+  $("zoomOut").addEventListener("click",function(){ zoomBy(0.77); });
+  $("btnResetView").addEventListener("click",function(){ state.view={s:1,tx:0,ty:0}; applyView(); });
+})();
+
+/* ============ New Piece flow: API first, graceful local fallback ============ */
+var generating=false;
+function setGenerating(on){
+  generating=on;
+  $("btnNew").disabled=on; $("btnDoneNew").disabled=on;
+  if(on){ $("pieceTitle").textContent="Dreaming up a new piece…"; $("pieceTheme").textContent="One quiet moment"; }
+}
+function adoptPiece(piece){
+  state.piece=piece; state.filled={}; state.undo=[]; state.redo=[];
+  state.selected=piece.regions.length?piece.regions[0].number:1;
+  state.view={s:1,tx:0,ty:0};
+  if(state.recentIds.indexOf(piece.id)<0){ state.recentIds.push(piece.id); if(state.recentIds.length>24) state.recentIds=state.recentIds.slice(-24); }
+  $("doneModal").classList.remove("open");
+  $("stageCard").classList.remove("complete");
+  renderPiece(); saveState();
+}
+function newPiece(){
+  if(generating) return;
+  setGenerating(true);
+  var seed=Math.floor(Math.random()*900000000)+1;
+  tryApiPiece(seed,state.recentIds).then(function(piece){
+    setGenerating(false);
+    idbPut("pieces",piece);
+    try{ var bk=JSON.parse(localStorage.getItem("brittany-api-cache")||"[]"); bk= bk.filter(function(p){return p.id!==piece.id}); bk.push(piece); localStorage.setItem("brittany-api-cache",JSON.stringify(bk.slice(-6))); }catch(e){}
+    adoptPiece(piece);
+    toast("A brand-new piece, dreamed up for you");
+  }).catch(function(){
+    idbGetAll("pieces").then(function(cached){
+      try{ var bk=JSON.parse(localStorage.getItem("brittany-api-cache")||"[]"); bk.forEach(function(p){ if(!cached.some(function(c){return c.id===p.id})) cached.push(p); }); }catch(e){}
+      setGenerating(false);
+      var fresh=cached.filter(function(p){ return state.recentIds.indexOf(p.id)<0 && validateApiPiece(p); });
+      if(fresh.length && Math.random()<0.4){
+        var pick=fresh[Math.floor(Math.random()*fresh.length)]; pick.source="cache";
+        adoptPiece(pick); toast("Made on your device while offline");
+      } else {
+        adoptPiece(makeLocalPiece()); toast("Made on your device while offline");
+      }
+    });
+  });
+}
+
+/* ============ PNG export ============ */
+function exportPNG(){
+  if(!state.piece){ return; }
+  var piece=state.piece;
+  var parts=['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="1200" height="1200"><rect width="1000" height="1000" fill="#ffffff"/>'];
+  piece.regions.forEach(function(r){
+    var fill=state.filled[r.id]?colorOf(r.number):"#ffffff";
+    if(r.circle) parts.push('<circle cx="'+r.circle.cx+'" cy="'+r.circle.cy+'" r="'+r.circle.r+'" fill="'+fill+'" stroke="#4a3f58" stroke-width="2.4"/>');
+    else parts.push('<path d="'+r.d+'" fill="'+fill+'" stroke="#4a3f58" stroke-width="2.4" stroke-linejoin="round"/>');
+  });
+  parts.push('</svg>');
+  var url=URL.createObjectURL(new Blob([parts.join("")],{type:"image/svg+xml;charset=utf-8"}));
+  var img=new Image();
+  img.onload=function(){
+    var c=document.createElement("canvas"); c.width=1200; c.height=1200;
+    c.getContext("2d").drawImage(img,0,0,1200,1200);
+    URL.revokeObjectURL(url);
+    c.toBlob(function(b){
+      var a=document.createElement("a");
+      a.href=URL.createObjectURL(b);
+      a.download=piece.title.toLowerCase().replace(/[^a-z0-9]+/g,"-")+".png";
+      document.body.appendChild(a); a.click(); a.remove();
+      toast("Saved to your device");
+    },"image/png");
+  };
+  img.src=url;
+}
+
+/* ============ Ambient sound ============ */
+function ensureAudio(){ if(!audioCtx){ try{ audioCtx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } if(audioCtx&&audioCtx.state==="suspended") audioCtx.resume(); }
+function toggleAmbient(on){
+  ensureAudio(); if(!audioCtx) return;
+  if(on&&!ambientNodes){
+    var g=audioCtx.createGain(); g.gain.value=0.0; g.connect(audioCtx.destination);
+    g.gain.linearRampToValueAtTime(0.035,audioCtx.currentTime+2);
+    var oscs=[196,246.9,293.7].map(function(f,i){ var o=audioCtx.createOscillator(); o.type="sine"; o.frequency.value=f; o.detune.value=i*4-4; o.connect(g); o.start(); return o; });
+    var lfo=audioCtx.createOscillator(), lg=audioCtx.createGain();
+    lfo.frequency.value=0.07; lg.gain.value=0.012; lfo.connect(lg); lg.connect(g.gain); lfo.start();
+    ambientNodes={g:g,oscs:oscs,lfo:lfo};
+  } else if(!on&&ambientNodes){
+    var n=ambientNodes; ambientNodes=null;
+    n.g.gain.linearRampToValueAtTime(0.0,audioCtx.currentTime+1.2);
+    setTimeout(function(){ n.oscs.forEach(function(o){try{o.stop()}catch(e){}}); try{n.lfo.stop()}catch(e){} try{n.g.disconnect()}catch(e){} },1400);
+  }
+}
+
+/* ============ Wire up controls + dynamic notes ============ */
+(function init(){
+  var src=document.createElement("div"); src.id="pieceSource";
+  src.style.cssText="font-size:.8rem;color:var(--ink-soft);margin-top:3px;font-style:italic;font-family:'Cormorant Garamond',serif;font-size:1rem";
+  document.querySelector(".piece-meta").appendChild(src);
+  var det=document.createElement("details");
+  det.style.cssText="max-width:640px;margin:18px auto 0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 16px;text-align:left";
+  det.innerHTML='<summary style="cursor:pointer;font-size:.85rem;font-weight:500;padding:8px 0">How new pieces &amp; saving work</summary><div style="font-size:.83rem;color:var(--ink-soft);line-height:1.65;font-weight:300;padding-bottom:10px">'
+    +'<p style="margin:.4em 0"><b style="color:var(--ink)">New Piece</b> first asks Jordan&rsquo;s studio service (moddes-core) for a fresh, AI-dreamed design (adult, elegant, medium difficulty, about 20–60 minutes). It can take up to a minute if the service is waking up. If you are offline or the service is quiet, a piece is generated right here on your device instead — botanicals, mandalas, seascapes and patterns — so there is always something new. Pieces from the service are cached on your device so they can be replayed offline.</p>'
+    +'<p style="margin:.4em 0"><b style="color:var(--ink)">Saving</b> happens automatically after every tap, in this browser (localStorage, mirrored to IndexedDB). Close the tab, lose signal, come back tomorrow — your piece is exactly as you left it. Nothing is uploaded and there is no account.</p>'
+    +'<p style="margin:.4em 0"><b style="color:var(--ink)">For Jordan:</b> New Piece uses the same backend pattern as <span style="font-family:monospace">moddes-chat.html</span> — POST <span style="font-family:monospace">https://moddes-core.onrender.com/ask</span> with <span style="font-family:monospace">{prompt, history: []}</span>, reading <span style="font-family:monospace">{reply}</span> — configured in <span style="font-family:monospace">window.BRITTANY_API</span> at the top of the app script, with <span style="font-family:monospace">moddes-backend /claude</span> (the claude/index.html pattern, {message} → {reply}) as the alternate. The reply must contain JSON: <span style="font-family:monospace">{ id, title, theme, palette: [{n, name, hex}], regions: [{id, number, d, cx, cy}] }</span> with 8–16 colors and 40–90 closed SVG regions in a 1000×1000 viewBox. Replies are validated strictly; anything malformed is retried once with a repair prompt, then falls back to local generation.</p></div>';
+  var col=document.querySelector(".collection"); col.parentNode.insertBefore(det,col.nextSibling);
+
+  $("btnNew").addEventListener("click",function(){ ensureAudio(); newPiece(); });
+  $("btnDoneNew").addEventListener("click",function(){ ensureAudio(); newPiece(); });
+  $("btnUndo").addEventListener("click",function(){ if(!state.undo.length) return; state.redo.push(JSON.stringify(state.filled)); setFilledSnapshot(state.undo.pop()); updateUndoBtns(); });
+  $("btnRedo").addEventListener("click",function(){ if(!state.redo.length) return; state.undo.push(JSON.stringify(state.filled)); setFilledSnapshot(state.redo.pop()); updateUndoBtns(); });
+  $("btnHint").addEventListener("click",function(){
+    var cands=state.piece.regions.filter(function(r){ return !state.filled[r.id]&&r.number===state.selected; });
+    if(!cands.length) cands=state.piece.regions.filter(function(r){ return !state.filled[r.id]; });
+    if(!cands.length){ toast("Nothing left to find — it is complete"); return; }
+    var r=cands[Math.floor(Math.random()*cands.length)];
+    if(r.number!==state.selected){ state.selected=r.number; renderPalette(); toast("Try color "+r.number+" — watch for the pulse"); }
+    var el=document.querySelector('[data-id="'+r.id+'"]');
+    if(el){ el.classList.remove("hintpulse"); void el.getBoundingClientRect(); el.classList.add("hintpulse"); }
+    var v=state.view, vp=$("viewport");
+    if(v.s>1){ v.tx=Math.max(-(v.s-1)*vp.clientWidth,Math.min(0,vp.clientWidth/2-(r.cx/1000)*vp.clientWidth*v.s)); v.ty=Math.max(-(v.s-1)*vp.clientHeight,Math.min(0,vp.clientHeight/2-(r.cy/1000)*vp.clientHeight*v.s)); clampView(); applyView(); }
+  });
+  $("btnMode").addEventListener("click",function(){
+    state.brush=!state.brush;
+    this.setAttribute("aria-pressed",state.brush?"true":"false");
+    this.textContent=state.brush?"🖌 Brush: On":"🖌 Brush: Off";
+    $("modeNote").textContent=state.brush?"Brush on — glide over matching numbers":"Tap a color, then tap its numbers";
+  });
+  $("btnSound").addEventListener("click",function(){
+    var on=this.getAttribute("aria-pressed")!=="true";
+    this.setAttribute("aria-pressed",on?"true":"false");
+    this.textContent=on?"♪ Ambience: On":"♪ Ambience: Off";
+    toggleAmbient(on);
+  });
+  $("btnSave").addEventListener("click",exportPNG);
+  $("btnDoneSave").addEventListener("click",exportPNG);
+  $("btnDoneStay").addEventListener("click",function(){ $("doneModal").classList.remove("open"); });
+  document.addEventListener("pointerdown",ensureAudio,{once:true});
+  window.addEventListener("beforeunload",function(){ try{ localStorage.setItem(LS_KEY,JSON.stringify({piece:state.piece,filled:state.filled,selected:state.selected,completed:state.completed,recentIds:state.recentIds})); }catch(e){} });
+
+  var saved=loadState();
+  if(saved&&saved.piece){
+    state.piece=saved.piece; state.filled=saved.filled||{}; state.selected=saved.selected||1;
+    state.completed=saved.completed||[]; state.recentIds=saved.recentIds||[];
+    renderPiece();
+    if(filledCount()>0) setTimeout(function(){ toast("Welcome back — your piece is right where you left it"); },400);
+  } else {
+    adoptPiece(makeLocalPiece());
+  }
+  renderCollection();
+})();
+</script>
+</body>
+</html>
